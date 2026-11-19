@@ -1,0 +1,35 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Verify Templates & Font Assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Medeo Font Asset Integrity
+        run: |
+          echo "Checking bundled Medeo typography files..."
+          test -s fonts/MedeoSansVariable.woff2 || { echo "Missing MedeoSansVariable.woff2"; exit 1; }
+          test -s fonts/MedeoMonoVariable.woff2 || { echo "Missing MedeoMonoVariable.woff2"; exit 1; }
+          test -s fonts/MedeoSansDisplay-Bold.ttf || { echo "Missing MedeoSansDisplay-Bold.ttf"; exit 1; }
+          echo "All Medeo font files are present with non-zero size."
+
+      - name: Validate HTML Document Structure
+        run: |
+          echo "Validating index.html..."
+          grep -q "<!DOCTYPE html>" index.html || { echo "index.html missing DOCTYPE"; exit 1; }
+          grep -q "Medeo Sans" index.html || { echo "index.html missing Medeo Sans declaration"; exit 1; }
+          
+          echo "Validating tek_sayfa_kompakt.html..."
+          test -f tek_sayfa_kompakt.html && grep -q "<!DOCTYPE html>" tek_sayfa_kompakt.html || { echo "tek_sayfa_kompakt.html missing DOCTYPE"; exit 1; }
+          
+          echo "HTML structure verified successfully."
